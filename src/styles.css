@@ -572,6 +572,11 @@ h2 {
   pointer-events: none;
 }
 
+.expense-index-marker {
+  border-color: #dec9c1;
+  color: #8b5047;
+}
+
 .card-income,
 .card-salaryIndexation {
   background: #e8f4ec;

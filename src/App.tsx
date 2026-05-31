@@ -586,6 +586,34 @@ function Timeline({
 
     return markers;
   }, [actualEventAmounts, scenario.cards, scenario.horizonMonths]);
+  const inflationExpenseMarkers = useMemo(() => {
+    const markers: Array<{ cardId: string; month: number; amount: number }> = [];
+
+    scenario.cards
+      .filter(
+        (card): card is ExpenseCard =>
+          card.type === "expense" &&
+          card.mode !== "once" &&
+          card.annualInflationPercent !== 0
+      )
+      .forEach((card) => {
+        const amounts = actualEventAmounts.get(card.id);
+        if (!amounts) return;
+        let previousAmount = amounts.get(card.startMonth) ?? card.amount;
+        for (let month = card.startMonth + 1; month < scenario.horizonMonths; month += 1) {
+          const amount = amounts.get(month);
+          if (amount === undefined) continue;
+          if (Math.round(amount) === Math.round(previousAmount)) {
+            previousAmount = amount;
+            continue;
+          }
+          markers.push({ cardId: card.id, month, amount });
+          previousAmount = amount;
+        }
+      });
+
+    return markers;
+  }, [actualEventAmounts, scenario.cards, scenario.horizonMonths]);
 
   useEffect(() => {
     const element = timelineRef.current;
@@ -869,6 +897,19 @@ function Timeline({
               gridRow: layout.cardRows.get(marker.cardId) ?? 2
             }}
             title={`После индексации: ${formatNumber(marker.amount)}`}
+          >
+            {formatNumber(marker.amount)}
+          </div>
+        ))}
+        {inflationExpenseMarkers.map((marker) => (
+          <div
+            key={`${marker.cardId}-inflation-${marker.month}`}
+            className="index-marker expense-index-marker"
+            style={{
+              gridColumn: marker.month + 2,
+              gridRow: layout.cardRows.get(marker.cardId) ?? 2
+            }}
+            title={`После инфляции: -${formatNumber(marker.amount)}`}
           >
             {formatNumber(marker.amount)}
           </div>
