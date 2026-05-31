@@ -298,7 +298,10 @@ export function runSimulation(scenario: Scenario): SimulationResult {
       if (debt.remaining <= 0 || debt.remainingTermMonths <= 0) return;
       const monthlyRate = debt.annualRatePercent / 100 / 12;
       const interest = debt.remaining * monthlyRate;
-      const payment = Math.min(debt.payment, debt.remaining + interest);
+      const payment =
+        debt.remainingTermMonths <= 1
+          ? debt.remaining + interest
+          : Math.min(debt.payment, debt.remaining + interest);
       withdraw(payment, events, debt.sourceCardId, `Платеж: ${debt.name}`);
       debt.remaining = Math.max(debt.remaining + interest - payment, 0);
       debt.remainingTermMonths -= 1;

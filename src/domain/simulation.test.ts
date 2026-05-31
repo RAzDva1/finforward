@@ -206,6 +206,22 @@ describe("runSimulation", () => {
     expect(result.months[0].cashGap).toBe(0);
   });
 
+  it("closes a mortgage after the configured remaining term", () => {
+    const mortgage: MortgageCard = {
+      ...(makeCard("mortgage", 0) as MortgageCard),
+      id: "two-year-mortgage",
+      mortgageKind: "existing",
+      paymentMode: "auto",
+      principal: 1000000,
+      annualRatePercent: 10,
+      termMonths: 24
+    };
+    const result = runSimulation(scenario([mortgage], 2000000));
+
+    expect(result.months[23].activeDebts.some((debt) => debt.id === mortgage.id)).toBe(false);
+    expect(result.months[23].debts).toBe(0);
+  });
+
   it("creates a new mortgage from property price and down payment", () => {
     const mortgage: MortgageCard = {
       ...(makeCard("mortgage", 0) as MortgageCard),
