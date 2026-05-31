@@ -81,7 +81,7 @@ export const makeCard = (type: FinancialCard["type"], startMonth = 0): Financial
         type,
         name: "Ипотека",
         mortgageKind: "existing",
-        paymentMode: "fixed",
+        paymentMode: "auto",
         principal: 6000000,
         downPayment: 0,
         currency: "RUB",

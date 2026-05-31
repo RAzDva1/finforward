@@ -194,6 +194,7 @@ describe("runSimulation", () => {
       ...makeCard("mortgage", 0),
       id: "existing-mortgage",
       mortgageKind: "existing" as const,
+      paymentMode: "fixed" as const,
       principal: 6000000,
       annualRatePercent: 10,
       termMonths: 180,
